@@ -80,8 +80,16 @@ public class GameManager : MonoBehaviour
         }
 
         GUI.Box(new Rect(10, 10, 330, 105), "Grannys tasks: Restore the sanctuary");
-        GUI.Label(new Rect(20, 35, 310, 25), (StreamComplete ? "Done: " : "To do: ") + "Clear the Tidewater Chillas stream");
-        GUI.Label(new Rect(20, 58, 310, 25), (MistComplete ? "Done: " : "To do: ") + "Find the missing valve to repair the Mossback Chillas habitat mister");
-        if (BothComplete) GUI.Label(new Rect(20, 81, 310, 25), "Visit the back garden!");
+
+        GUI.Label(new Rect(20, 40, 310, 25), (StreamComplete ? "Done: " : "To do: ") + "Clear the Tidewater Chillas stream");
+
+        GUI.Label(new Rect(20, 65, 310, 25), (MistComplete ? "Done: " : "To do: ") + "Restore the Mossback Chillas habitat mister");
+
+        if (!MistComplete)
+        {
+            GUI.Label(new Rect(20, 90, 310, 25), "Hint: Find the missing valve");
+        }
+
+        if (BothComplete) GUI.Label(new Rect(20, 90, 310, 25), "Visit the back garden!");
     }
 }
