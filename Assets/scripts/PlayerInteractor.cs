@@ -13,6 +13,13 @@ public class PlayerInteractor : MonoBehaviour
 
     void Update()
     {
+
+        if (ChillaUI.Instance != null && ChillaUI.Instance.panel.activeSelf)
+        {
+            hovered = null;
+            return;
+        }
+
         if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
         {
             hovered = null;
@@ -79,6 +86,28 @@ public class PlayerInteractor : MonoBehaviour
             door.Interact();
             return;
         }
+
+        // tidewater chilla puzzle
+        StreamObstacle obstacle = obj.GetComponentInParent<StreamObstacle>();
+        if (obstacle != null)
+        {
+            obstacle.Interact();
+            return;
+        }
+
+        // mossback chilla puzzle
+        ValvePickup valve = obj.GetComponentInParent<ValvePickup>();
+        if (valve != null)
+        {
+            valve.Interact();
+            return;
+        }
+        MossbackPuzzle mister = obj.GetComponentInParent<MossbackPuzzle>();
+        if (mister != null)
+        {
+            mister.Interact();
+            return;
+        }
     }
 
     private void OnGUI()
@@ -111,9 +140,27 @@ public class PlayerInteractor : MonoBehaviour
             prompt = door.GetPrompt(); 
         }
 
+        StreamObstacle obstacle = hovered.GetComponentInParent<StreamObstacle>();
+        if (obstacle != null)
+        {
+            prompt = obstacle.GetPrompt();
+        }
+
+        ValvePickup valve = hovered.GetComponentInParent<ValvePickup>();
+        if (valve != null)
+        {
+            prompt = valve.GetPrompt();
+        }
+
+        MossbackPuzzle mister = hovered.GetComponentInParent<MossbackPuzzle>();
+        if (mister != null)
+        {
+            prompt = mister.GetPrompt();
+        }
+
         if (prompt != null)
         {
-            GUI.Label(new Rect(Screen.width / 2 - 60, Screen.height / 2 + 40, 200, 30), prompt);
+            GUI.Label(new Rect(Screen.width / 2 - 60, Screen.height / 2 + 40, 360, 30), prompt);
         }
     }
 }

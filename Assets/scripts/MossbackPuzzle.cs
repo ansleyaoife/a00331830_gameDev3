@@ -1,0 +1,69 @@
+using UnityEditor.Build.Content;
+using UnityEngine;
+
+public class MossbackPuzzle : MonoBehaviour
+{
+    [SerializeField] private GameManager gameManager;
+    [SerializeField] private ChillaStats mossbackChilla;
+    [SerializeField] private GameObject mistEffect;
+    private bool hasValve;
+    public bool isComplete { get; private set; }
+
+    void Start()
+    {
+        if (mistEffect != null)
+        {
+            mistEffect.SetActive(false);
+        }
+    }
+
+    public void CollectValve()
+    {
+        hasValve = true;
+    }
+
+    public void Interact()
+    {
+        if (!hasValve || isComplete)
+        {
+            return;
+        }
+
+        isComplete = true;
+
+        if (mistEffect != null)
+        {
+            mistEffect.SetActive(true);
+        }
+
+        if (mossbackChilla != null)
+        {
+            mossbackChilla.happiness = Mathf.Min(100f, mossbackChilla.happiness + 40f);
+        }
+
+        gameManager.CompleteMist();
+    }
+
+    public string GetPrompt()
+    {
+        if (isComplete)
+        {
+            return "Misting system restored";
+        }
+        if (hasValve)
+        {
+            return "Click to repair the mister";
+        }
+
+        return "Missing valve, it has to be around here somewhere...";
+    }
+
+    void OnGUI()
+    {
+        if (hasValve && !isComplete)
+        {
+            GUI.Label(new Rect(20, 145, 300, 25), "Valve found, now the mister can be fixed");
+        }
+    }
+
+}
