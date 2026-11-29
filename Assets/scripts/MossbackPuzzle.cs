@@ -31,6 +31,8 @@ public class MossbackPuzzle : MonoBehaviour
 
         isComplete = true;
 
+        AudioManager.Instance?.PlayCompletion();
+
         if (mistEffect != null)
         {
             mistEffect.SetActive(true);

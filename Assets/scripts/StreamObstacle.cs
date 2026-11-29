@@ -8,8 +8,13 @@ public class StreamObstacle : MonoBehaviour
     public void Interact()
     {
         if (removed || streamPuzzle == null) return;
+        
         removed = true;
+
+        AudioManager.Instance?.PlayObstacle();
+
         streamPuzzle.RemoveObstacle();
+        
         gameObject.SetActive(false);
     }
 

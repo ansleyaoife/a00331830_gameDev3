@@ -90,6 +90,8 @@ public class ChillaStats : MonoBehaviour
 
     public void Feed()
     {
+        AudioManager.Instance?.PlayChilla();
+
         hunger = Mathf.Min(100f, hunger + 40f);
 
         happiness = Mathf.Min(100f, happiness + 5f);
@@ -104,6 +106,8 @@ public class ChillaStats : MonoBehaviour
 
     public void Play()
     {
+        AudioManager.Instance?.PlayChilla();
+
         //too tired to play?
         if (energy < 10f)
         {

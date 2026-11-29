@@ -13,10 +13,17 @@ public class StreamPuzzle : MonoBehaviour
     public void RemoveObstacle()
     {
         if (isComplete) return;
+
         cleared++;
+
         if (cleared < totalObstacles) return;
+
         isComplete = true;
+
+        AudioManager.Instance?.PlayCompletion();
+
         if (waterFlow != null) waterFlow.SetActive(true);
+
         if (tidewaterChilla != null)
         {
             tidewaterChilla.happiness = Mathf.Min(100f, tidewaterChilla.happiness + 40f);

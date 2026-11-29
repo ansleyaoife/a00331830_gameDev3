@@ -80,6 +80,8 @@ public class CropPlot : MonoBehaviour
 
     void Plant()
     {
+        AudioManager.Instance?.PlayPlanting();
+
         state = PlotState.Growing;
         growthProgress = 0f;
         isWatered = false;
@@ -101,6 +103,8 @@ public class CropPlot : MonoBehaviour
 
     void Harvest()
     {
+        AudioManager.Instance?.PlayHarvesting();
+
         if(PlayerInventory.Instance != null)
         {
             PlayerInventory.Instance.AddFood(harvestYield);
