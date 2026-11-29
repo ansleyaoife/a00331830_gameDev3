@@ -7,7 +7,6 @@ public class CropPlot : MonoBehaviour
     //growth states
     [SerializeField] private PlotState state = PlotState.Empty;
     [SerializeField] private float growthDuration = 30f;
-    [SerializeField] private float waterDuration = 15f;
     [SerializeField] private int harvestYield = 2;
 
     //visuals
@@ -17,9 +16,7 @@ public class CropPlot : MonoBehaviour
     [SerializeField] private Color wetColour = new Color(0.25f, 0.15f, 0.08f);
 
     private float growthProgress;
-    private float waterTimer;
-
-    private bool IsWatered => waterTimer > 0f;
+    private bool isWatered = false;
 
     void Start()
     {
@@ -27,24 +24,25 @@ public class CropPlot : MonoBehaviour
         {
             plantVisual.gameObject.SetActive(state != PlotState.Empty);
         }
+
+        UpdateSoilColour();
     }
 
     void Update()
     {
-        if (WorldTime.Instance != null && WorldTime.Instance.IsPaused) return;
-
-        if (waterTimer > 0f)
+        if (WorldTime.Instance != null && WorldTime.Instance.IsPaused)
         {
-            waterTimer -= Time.deltaTime;
+            return;
         }
 
-        if (state == PlotState.Growing && IsWatered)
+        if (state == PlotState.Growing && isWatered)
         {
-            growthProgress += Time.deltaTime / growthDuration;
+            growthProgress += Time.deltaTime / Mathf.Max(0.01f, growthDuration);
 
             if (plantVisual != null)
             {
                 float scale = Mathf.Lerp(0.1f, 1f, Mathf.Clamp01(growthProgress));
+
                 plantVisual.localScale = Vector3.one * scale;
             }
 
@@ -54,11 +52,6 @@ public class CropPlot : MonoBehaviour
                 state = PlotState.Ready;
             }
         }
-
-        if (soilRenderer != null)
-        {
-            soilRenderer.material.color = IsWatered ? wetColour : dryColour;
-        }
     }
 
     public void Interact()
@@ -67,7 +60,7 @@ public class CropPlot : MonoBehaviour
         {
             case PlotState.Empty : Plant();
                 break;
-            case PlotState.Growing: Water();
+            case PlotState.Growing: if (!isWatered) { Water(); }
                 break;
             case PlotState.Ready: Harvest();
                 break;
@@ -79,7 +72,7 @@ public class CropPlot : MonoBehaviour
         switch (state)
         {
             case PlotState.Empty: return "Click to plant";
-            case PlotState.Growing: return IsWatered ? "Growing..." : "Click to water";
+            case PlotState.Growing: return isWatered ? "Growing..." : "Click to water";
             case PlotState.Ready: return "Click to harvest";
         }
         return "";
@@ -89,18 +82,21 @@ public class CropPlot : MonoBehaviour
     {
         state = PlotState.Growing;
         growthProgress = 0f;
-        waterTimer = 0f;
+        isWatered = false;
 
         if (plantVisual != null)
         {
             plantVisual.gameObject.SetActive(true);
             plantVisual.localScale = Vector3.one * 0.1f;
         }
+
+        UpdateSoilColour();
     }
 
     void Water()
     {
-        waterTimer = waterDuration;
+        isWatered = true;
+        UpdateSoilColour();
     }
 
     void Harvest()
@@ -112,12 +108,20 @@ public class CropPlot : MonoBehaviour
 
         state = PlotState.Empty;
         growthProgress = 0f;
-        waterTimer = 0f;
 
         if (plantVisual != null)
         {
             plantVisual.gameObject.SetActive(false);
         }
+
+        UpdateSoilColour();
     }
 
+    void UpdateSoilColour()
+    {
+        if (soilRenderer != null)
+        {
+            soilRenderer.material.color = isWatered ? wetColour : dryColour;
+        }
+    }
 }
