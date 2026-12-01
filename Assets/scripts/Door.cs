@@ -1,29 +1,28 @@
 using UnityEngine;
-using UnityEngine.ProBuilder.MeshOperations;
 
 public class Door : MonoBehaviour
 {
     public void Interact()
     {
-        // is it bedtime?
-        if(WorldTime.Instance.IsPaused) 
-        { 
-            SleepManager.Instance.GoToSleep();
-        }
-        else
+        // are tasks done ?
+        if (GameManager.Instance.CanSleep)
         {
-            Debug.Log("Not bedtime yet.");
+            SleepManager.Instance.GoToSleep();
         }
     }
 
     public string GetPrompt()
     {
-        if (WorldTime.Instance.IsPaused)
+        if (WorldTime.Instance.Day == 3)
         {
-            return "Click to go to bed.";
-        }else
-        {
-            return "Too early to sleep.";
+            return "Finish Granny's tasks first.";
         }
+
+        if (GameManager.Instance.CanSleep)
+        {
+            return "Click to go to bed";
+        }
+
+        return "Finish today's tasks before sleeping.";
     }
 }

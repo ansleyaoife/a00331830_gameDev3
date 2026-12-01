@@ -6,7 +6,17 @@ public class ValvePickup : MonoBehaviour
 
     public void Interact()
     {
-        if (mossbackPuzzle == null) return;
+        if (mossbackPuzzle == null)
+        {
+
+            return;
+        }
+
+        // stop interaction before day 3
+        if (WorldTime.Instance.Day < 3)
+        {
+            return;
+        }
 
         mossbackPuzzle.CollectValve();
 
@@ -15,6 +25,11 @@ public class ValvePickup : MonoBehaviour
 
     public string GetPrompt()
     {
+        if (WorldTime.Instance.Day < 3)
+        {
+            return "I wonder what this belongs to..";
+        }
+
         return "Click to collect valve";
     }
 }

@@ -17,6 +17,7 @@ public class ChillaStats : MonoBehaviour
     public float happinessDecay = 0.75f;
 
     public bool IsSleeping {  get; private set; }
+    public bool HasBeenFed { get; private set; }
 
     private float lastTimeOfDay;
 
@@ -95,6 +96,8 @@ public class ChillaStats : MonoBehaviour
         hunger = Mathf.Min(100f, hunger + 40f);
 
         happiness = Mathf.Min(100f, happiness + 5f);
+
+        HasBeenFed = true;
     }
 
     public void Clean()

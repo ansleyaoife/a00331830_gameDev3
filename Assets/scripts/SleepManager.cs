@@ -12,6 +12,10 @@ public class SleepManager : MonoBehaviour
     [SerializeField] private Image fadeImage;
     [SerializeField] private TMP_Text bedtimeText;
 
+    // narrative references
+    [SerializeField] private GrannysLetter grannysLetter;
+    [SerializeField] private PlayerInteractor playerInteractor;
+
     private bool isSleeping = false;
 
     void Awake()
@@ -34,20 +38,60 @@ public class SleepManager : MonoBehaviour
         if (WorldTime.Instance != null) { WorldTime.Instance.OnBedtime -= ShowBedTimePrompt; }
     }
 
+    void Update()
+    {
+        if (!bedtimePopup.activeSelf)
+        {
+            return;
+        }
+
+        if (WorldTime.Instance.Day >= 3)
+        {
+            bedtimePopup.SetActive(false);
+            return;
+        }
+
+        if (GameManager.Instance.CanSleep)
+        {
+            bedtimeText.text = "Bedtime! Please head to bed.";
+        }
+        else
+        {
+            bedtimeText.text = "It's getting late! Finish todays tasks.";
+        }
+    }
+
     void ShowBedTimePrompt()
     {
-        bedtimePopup.SetActive(true);
+        if (WorldTime.Instance.Day < 3)
+        {
+            bedtimePopup.SetActive(true);
+        }
     }
 
     public void GoToSleep()
     {
-        if (isSleeping) return;
+        if (isSleeping)
+        { 
+            return; 
+        }
+        
+        if (!GameManager.Instance.CanSleep)
+        {
+            return;
+        }
+        
         StartCoroutine(SleepRoutine());
     }
 
     IEnumerator SleepRoutine()
     {
         isSleeping = true;
+
+        playerInteractor.enabled = false;
+
+        WorldTime.Instance.PauseTime();
+
         bedtimePopup.SetActive(false);
         fadeImage.gameObject.SetActive(true);
 
@@ -56,7 +100,7 @@ public class SleepManager : MonoBehaviour
         while (t < 1f)
         {
             t += Time.deltaTime;
-            fadeImage.color = new Color(0, 0, 0, t);
+            fadeImage.color = new Color(0, 0, 0, Mathf.Clamp01(t));
             yield return null;
         }
 
@@ -69,11 +113,15 @@ public class SleepManager : MonoBehaviour
         while (t > 0f)
         {
             t -= Time.deltaTime;
-            fadeImage.color = new Color(0, 0, 0, t);
+            fadeImage.color = new Color(0, 0, 0, Mathf.Clamp01(t));
             yield return null;
         }
 
         fadeImage.gameObject.SetActive(false);
+
         isSleeping = false;
+
+        // trigger letter from granny
+        grannysLetter.ShowLetter();
     }
 }

@@ -1,4 +1,3 @@
-using UnityEditor.Build.Content;
 using UnityEngine;
 
 public class StreamPuzzle : MonoBehaviour
@@ -33,6 +32,18 @@ public class StreamPuzzle : MonoBehaviour
 
     void OnGUI()
     {
-        if (!isComplete) GUI.Label(new Rect(20, 120, 300, 25), "Stream obstacles: " + cleared + "/" + totalObstacles);
+        if (WorldTime.Instance.Day != 2)
+        {
+            return;
+        }
+        if (Time.timeScale == 0f)
+        {
+            return;
+        }
+
+        if (!isComplete)
+        {
+            GUI.Label(new Rect(20, 120, 300, 25), "Stream obstacles: " + cleared + "/" + totalObstacles);
+        }
     }
 }

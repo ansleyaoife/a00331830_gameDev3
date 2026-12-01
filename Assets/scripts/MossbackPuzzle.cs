@@ -1,4 +1,3 @@
-using UnityEditor.Build.Content;
 using UnityEngine;
 
 public class MossbackPuzzle : MonoBehaviour
@@ -24,6 +23,11 @@ public class MossbackPuzzle : MonoBehaviour
 
     public void Interact()
     {
+        if (WorldTime.Instance.Day < 3)
+        {
+            return;
+        }
+
         if (!hasValve || isComplete)
         {
             return;
@@ -48,6 +52,11 @@ public class MossbackPuzzle : MonoBehaviour
 
     public string GetPrompt()
     {
+        if (WorldTime.Instance.Day < 3)
+        {
+            return "The misting system seems to be acting up..";
+        }
+
         if (isComplete)
         {
             return "Misting system restored";
@@ -62,6 +71,16 @@ public class MossbackPuzzle : MonoBehaviour
 
     void OnGUI()
     {
+        if (WorldTime.Instance.Day != 3)
+        {
+            return;
+        }
+
+        if (Time.timeScale == 0f)
+        {
+            return;
+        }
+
         if (hasValve && !isComplete)
         {
             GUI.Label(new Rect(20, 145, 300, 25), "Valve found, now the mister can be fixed");

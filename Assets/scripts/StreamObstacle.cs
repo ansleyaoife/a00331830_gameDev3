@@ -7,7 +7,16 @@ public class StreamObstacle : MonoBehaviour
 
     public void Interact()
     {
-        if (removed || streamPuzzle == null) return;
+        if (removed || streamPuzzle == null) 
+        { 
+            return; 
+        }
+
+        // prevent interaction before day 2
+        if (WorldTime.Instance.Day < 2)
+        {
+            return;
+        }
         
         removed = true;
 
@@ -20,6 +29,11 @@ public class StreamObstacle : MonoBehaviour
 
     public string GetPrompt() 
     {
-        return "Click to remove obstacle"; 
+        if (WorldTime.Instance.Day < 2)
+        {
+            return "I'll come back to this tomorrow..";
+        }
+
+        return "Click to remove bloackage";
     }
 }

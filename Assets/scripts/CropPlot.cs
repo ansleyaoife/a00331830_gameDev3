@@ -30,11 +30,6 @@ public class CropPlot : MonoBehaviour
 
     void Update()
     {
-        if (WorldTime.Instance != null && WorldTime.Instance.IsPaused)
-        {
-            return;
-        }
-
         if (state == PlotState.Growing && isWatered)
         {
             growthProgress += Time.deltaTime / Mathf.Max(0.01f, growthDuration);
@@ -112,6 +107,7 @@ public class CropPlot : MonoBehaviour
 
         state = PlotState.Empty;
         growthProgress = 0f;
+        isWatered = false;
 
         if (plantVisual != null)
         {

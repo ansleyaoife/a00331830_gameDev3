@@ -14,7 +14,7 @@ public class WorldTime : MonoBehaviour
     public int Day { get; private set; } = 1;
     public float TimeOfDay { get; private set; }
     public bool IsPaused { get; private set; } = false;
-    public bool IsNight => TimeOfDay < 6f || TimeOfDay < 6f || TimeOfDay >= 20f;
+    public bool IsNight => TimeOfDay < 6f || TimeOfDay >= 20f;
 
     public event System.Action OnNewDay;
     public event System.Action OnBedtime;

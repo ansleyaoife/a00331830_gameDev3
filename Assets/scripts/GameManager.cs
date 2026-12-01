@@ -7,10 +7,22 @@ public class GameManager : MonoBehaviour
     [SerializeField] private GameObject endingPanel;
     [SerializeField] private PlayerInteractor playerInteractor;
 
+    // puzzle requirements for day 1
+    [SerializeField] private ChillaStats[] chillas;
+
     public bool StreamComplete { get; private set; }
     public bool MistComplete { get; private set; }
-    public bool BothComplete => StreamComplete && MistComplete;
+    
     public bool GameEnded { get; private set; }
+    public static GameManager Instance { get; private set; }
+
+    public bool BothComplete => StreamComplete && MistComplete;
+    public int CurrentDay => WorldTime.Instance.Day;
+
+    void Awake()
+    {
+        Instance = this;
+    }
 
     void Start()
     {
@@ -23,6 +35,48 @@ public class GameManager : MonoBehaviour
             endingPanel.SetActive(false);
         }
     }
+
+    // count how many chillas can be found
+    public int FedCount
+    {
+        get
+        {
+            int count = 0;
+
+            foreach (ChillaStats chilla in chillas)
+            {
+                if (chilla != null && chilla.HasBeenFed)
+                {
+                    count++;
+                }
+            }
+            return count;
+        }
+    }
+    public bool AllChillasFed => chillas.Length > 0 && FedCount == chillas.Length;
+
+    // check for daily objectives
+    public bool DailyTasksComplete
+    {
+        get
+        {
+            switch (CurrentDay)
+            {
+                case 1:
+                    return AllChillasFed;
+                case 2:
+                    return StreamComplete;
+                case 3:
+                    return MistComplete;
+
+                default:
+                    return false;
+            }
+        }
+    }
+
+    // sleeping condition
+    public bool CanSleep => !GameEnded && CurrentDay < 3 && DailyTasksComplete;
 
     public void CompleteStream()
     {
@@ -38,7 +92,7 @@ public class GameManager : MonoBehaviour
 
     void CheckProgress()
     {
-        if (BothComplete && gardenBarrier != null)
+        if (CurrentDay == 3 && BothComplete && gardenBarrier != null)
         {
             gardenBarrier.SetActive(false);
         }
@@ -46,7 +100,7 @@ public class GameManager : MonoBehaviour
 
     public void FinishGame()
     {
-        if (!BothComplete || GameEnded)
+        if (CurrentDay != 3 || !BothComplete || GameEnded)
         {
             return;
         }
@@ -80,22 +134,42 @@ public class GameManager : MonoBehaviour
 
     void OnGUI()
     {
-        if (GameEnded)
+        if (GameEnded || WorldTime.Instance == null)
         {
             return;
         }
 
-        GUI.Box(new Rect(10, 10, 330, 105), "Grannys tasks: Restore the sanctuary");
-
-        GUI.Label(new Rect(20, 40, 310, 25), (StreamComplete ? "Done: " : "To do: ") + "Clear the Tidewater Chillas stream");
-
-        GUI.Label(new Rect(20, 65, 310, 25), (MistComplete ? "Done: " : "To do: ") + "Restore the Mossback Chillas habitat mister");
-
-        if (!MistComplete)
+        // hide objectives when letter open
+        if (Time.timeScale == 0f)
         {
-            GUI.Label(new Rect(20, 90, 310, 25), "Hint: Find the missing valve");
+            return;
         }
 
-        if (BothComplete) GUI.Label(new Rect(20, 90, 310, 25), "Visit the back garden!");
+        GUI.Box(new Rect(10, 10, 360, 105), "Grannys tasks: Day " + CurrentDay);
+
+        // change objectives based on the day
+        switch (CurrentDay)
+        {
+            case 1:
+                GUI.Label(new Rect(20, 40, 340, 25), "Grow and harvest food");
+                GUI.Label(new Rect(20, 65, 340, 25), "Feed the Chillas: " + FedCount + "/" +chillas.Length);
+                break;
+            case 2:
+                GUI.Label(new Rect(20, 40, 340, 25), (StreamComplete ? "Done: " : "To do: ") + "Clear the Tidewater stream");
+                break;
+            case 3:
+                GUI.Label(new Rect(20, 40, 340, 25), (MistComplete ? "Done" : "To do: ") + "Restore the Mossbacks mister");
+                if (!MistComplete)
+                {
+                    GUI.Label(new Rect(20, 65, 340, 25), "Hint: Find the missing valve");
+                }
+                break;
+        }
+
+        // all tasks complete
+        if (DailyTasksComplete)
+        {
+            GUI.Label(new Rect(20, 90, 340, 25), CurrentDay < 3 ? "Tasks complete! Head to bed." : "Visit the back garden!");
+        }
     }
 }
