@@ -30,18 +30,6 @@ public class ChillaStats : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (WorldTime.Instance == null || WorldTime.Instance.IsPaused) return;
-
-        float current = WorldTime.Instance.TimeOfDay;
-        
-        float hoursPassed = current - lastTimeOfDay;
-        
-        if (hoursPassed < 0) hoursPassed += 24f;
-        
-        lastTimeOfDay = current;
-
-        if (hoursPassed <= 0f || hoursPassed > 12f) return;
-
         //go to sleep at 8pm
         if (WorldTime.Instance.IsNight && !IsSleeping)
         {
@@ -55,6 +43,28 @@ public class ChillaStats : MonoBehaviour
         if (!WorldTime.Instance.IsNight && IsSleeping)
         {
             SetSleeping(false);
+        }
+
+        // prevent decaying while time is paused
+        if (WorldTime.Instance.IsPaused)
+        {
+            return;
+        }
+
+        float current = WorldTime.Instance.TimeOfDay;
+        
+        float hoursPassed = current - lastTimeOfDay;
+        
+        if (hoursPassed < 0) 
+        { 
+            hoursPassed += 24f; 
+        }
+        
+        lastTimeOfDay = current;
+
+        if (hoursPassed <= 0f || hoursPassed > 12f) 
+        { 
+            return; 
         }
 
         Decay(hoursPassed);
