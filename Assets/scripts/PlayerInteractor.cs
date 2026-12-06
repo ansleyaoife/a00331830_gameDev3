@@ -1,13 +1,17 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using TMPro;
 
 public class PlayerInteractor : MonoBehaviour
 {
-
     //interaction
     [SerializeField] private float interactRange = 5f;
     [SerializeField] private LayerMask interactableLayers;
     [SerializeField] private Camera playerCamera;
+
+    // interaction ui
+    [SerializeField] private GameObject interactionPanel;
+    [SerializeField] private TMP_Text promptText;
 
     private GameObject hovered;
 
@@ -17,12 +21,14 @@ public class PlayerInteractor : MonoBehaviour
         if (ChillaUI.Instance != null && ChillaUI.Instance.panel.activeSelf)
         {
             hovered = null;
+            interactionPanel.SetActive(false);
             return;
         }
 
         if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
         {
             hovered = null;
+            interactionPanel.SetActive(false);
             return;
         }
 
@@ -45,8 +51,10 @@ public class PlayerInteractor : MonoBehaviour
         //escape to close menu
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            ChillaUI.Instance.Close();
+            ChillaUI.Instance?.Close();
         }
+
+        UpdatePrompt();
     }
 
     void Interact(GameObject obj)
@@ -110,11 +118,13 @@ public class PlayerInteractor : MonoBehaviour
         }
     }
 
-    private void OnGUI()
+    void UpdatePrompt()
     {
-        if (hovered == null) return;
-
-        if (ChillaUI.Instance.panel.activeSelf) return;
+        if (hovered == null || !hovered.activeInHierarchy || Time.timeScale == 0f || (ChillaUI.Instance != null && ChillaUI.Instance.panel.activeSelf))
+        {
+            interactionPanel.SetActive(false);
+            return;
+        }
 
         string prompt = null;
 
@@ -123,24 +133,28 @@ public class PlayerInteractor : MonoBehaviour
         {
             prompt = "Click to pick up food";
         }
+
         CropPlot plot = hovered.GetComponentInParent<CropPlot>();
         if (plot != null)
         {
             prompt = plot.GetPrompt();
         }
+
         ChillaStats chilla = hovered.GetComponentInParent<ChillaStats>();
-        if (chilla != null) 
-        { 
-            prompt = "Click to check on Chilla"; 
+        if (chilla != null)
+        {
+            prompt = "Click to check on Chilla";
         }
 
         Door door = hovered.GetComponentInParent<Door>();
-        if (door != null) 
-        { 
-            prompt = door.GetPrompt(); 
+        if (door != null)
+        {
+            prompt = door.GetPrompt();
         }
 
-        StreamObstacle obstacle = hovered.GetComponentInParent<StreamObstacle>();
+        StreamObstacle obstacle =
+            hovered.GetComponentInParent<StreamObstacle>();
+
         if (obstacle != null)
         {
             prompt = obstacle.GetPrompt();
@@ -152,15 +166,30 @@ public class PlayerInteractor : MonoBehaviour
             prompt = valve.GetPrompt();
         }
 
-        MossbackPuzzle mister = hovered.GetComponentInParent<MossbackPuzzle>();
+        MossbackPuzzle mister =
+            hovered.GetComponentInParent<MossbackPuzzle>();
+
         if (mister != null)
         {
             prompt = mister.GetPrompt();
         }
 
-        if (prompt != null)
+        // display prompt only when needed
+        interactionPanel.SetActive(!string.IsNullOrEmpty(prompt));
+
+        if (!string.IsNullOrEmpty(prompt))
         {
-            GUI.Label(new Rect(Screen.width / 2 - 60, Screen.height / 2 + 40, 360, 30), prompt);
+            promptText.text = prompt;
+        }
+    }
+
+    void OnDisable()
+    {
+        hovered = null;
+
+        if (interactionPanel != null)
+        {
+            interactionPanel.SetActive(false);
         }
     }
 }
