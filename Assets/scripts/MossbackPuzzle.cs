@@ -6,6 +6,8 @@ public class MossbackPuzzle : MonoBehaviour
     [SerializeField] private ChillaStats mossbackChilla;
     [SerializeField] private GameObject mistEffect;
     private bool hasValve;
+    public bool HasValve => hasValve;
+
     public bool isComplete { get; private set; }
 
     void Start()
@@ -68,23 +70,4 @@ public class MossbackPuzzle : MonoBehaviour
 
         return "Missing valve, it has to be around here somewhere...";
     }
-
-    void OnGUI()
-    {
-        if (WorldTime.Instance.Day != 3)
-        {
-            return;
-        }
-
-        if (Time.timeScale == 0f)
-        {
-            return;
-        }
-
-        if (hasValve && !isComplete)
-        {
-            GUI.Label(new Rect(20, 145, 300, 25), "Valve found, now the mister can be fixed");
-        }
-    }
-
 }

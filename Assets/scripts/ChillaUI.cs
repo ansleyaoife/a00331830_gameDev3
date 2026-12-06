@@ -91,7 +91,22 @@ public class ChillaUI : MonoBehaviour
 
         panel.SetActive(true);
 
-        if (titleLabel != null) titleLabel.text = chilla.gameObject.name;
+        if (titleLabel != null)
+        {
+            switch (chilla.gameObject.name)
+            {
+                case "tidewaterChilla":
+                    titleLabel.text = "Tidewater Chilla";
+                    break;
+                case "mossbackChilla":
+                    titleLabel.text = "Mossback Chilla";
+                    break;
+                case "gardenChilla":
+                    titleLabel.text = "Garden Chilla";
+                    break;
+            }
+        }
+
         RefreshSleepLabel();
 
         if (CursorManager.Instance != null)

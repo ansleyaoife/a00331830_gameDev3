@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using TMPro;
 
 public class GameManager : MonoBehaviour
 {
@@ -9,6 +10,16 @@ public class GameManager : MonoBehaviour
 
     // puzzle requirements for day 1
     [SerializeField] private ChillaStats[] chillas;
+
+    // objective ui
+    [SerializeField] private GameObject objectivePanel;
+    [SerializeField] private TMP_Text dayText;
+    [SerializeField] private TMP_Text tasksText;
+    [SerializeField] private TMP_Text hintText;
+
+    // puzzle references
+    [SerializeField] private StreamPuzzle streamPuzzle;
+    [SerializeField] private MossbackPuzzle mossbackPuzzle;
 
     public bool StreamComplete { get; private set; }
     public bool MistComplete { get; private set; }
@@ -120,6 +131,54 @@ public class GameManager : MonoBehaviour
         Time.timeScale = 0f;
     }
 
+    void Update()
+    {
+        UpdateObjective();
+    }
+
+    void UpdateObjective()
+    {
+        if (WorldTime.Instance == null)
+        {
+            return;
+        }
+
+        // hide objectives when reading a letter or game is over
+        if (GameEnded || Time.timeScale == 0f)
+        {
+            objectivePanel.SetActive(false);
+            return;
+        }
+
+        objectivePanel.SetActive(true);
+        dayText.text = "DAY " + CurrentDay;
+
+        // change objectives based on the day
+        switch (CurrentDay)
+        {
+            case 1:
+                tasksText.text = "Grow and harvest food\n" + "Feed the Chillas: " + FedCount + "/" + chillas.Length;
+                hintText.text = "A little care goes a long way.";
+                break;
+
+            case 2:
+                tasksText.text = (StreamComplete ? "Done: " : "To do: ") + "Clear the Tidewater stream\n" + "Obstacles cleared: " + streamPuzzle.ClearedCount + "/" + streamPuzzle.TotalObstacles;
+                hintText.text = "Remove the obstacles blocking the water stream.";
+                break;
+
+            case 3:
+                tasksText.text = (MistComplete ? "Done: " : "To do: ") + "Restore the Mossback's mister\n" + (mossbackPuzzle.HasValve ? "Valve collected" : "Valve missing");
+                hintText.text = mossbackPuzzle.HasValve ? "Return to the misting system." : "Hint: Find the missing valve.";
+                break;
+        }
+
+        // all tasks complete
+        if (DailyTasksComplete)
+        {
+            hintText.text = CurrentDay < 3 ? "Tasks complete! Head to bed." : "Tasks complete! Visit the back garden.";
+        }
+    }
+
     public void Restart()
     {
         Time.timeScale = 1f;
@@ -130,46 +189,5 @@ public class GameManager : MonoBehaviour
     {
         Time.timeScale = 1f;
         SceneManager.LoadScene("MainMenu");
-    }
-
-    void OnGUI()
-    {
-        if (GameEnded || WorldTime.Instance == null)
-        {
-            return;
-        }
-
-        // hide objectives when letter open
-        if (Time.timeScale == 0f)
-        {
-            return;
-        }
-
-        GUI.Box(new Rect(10, 10, 360, 105), "Grannys tasks: Day " + CurrentDay);
-
-        // change objectives based on the day
-        switch (CurrentDay)
-        {
-            case 1:
-                GUI.Label(new Rect(20, 40, 340, 25), "Grow and harvest food");
-                GUI.Label(new Rect(20, 65, 340, 25), "Feed the Chillas: " + FedCount + "/" +chillas.Length);
-                break;
-            case 2:
-                GUI.Label(new Rect(20, 40, 340, 25), (StreamComplete ? "Done: " : "To do: ") + "Clear the Tidewater stream");
-                break;
-            case 3:
-                GUI.Label(new Rect(20, 40, 340, 25), (MistComplete ? "Done" : "To do: ") + "Restore the Mossbacks mister");
-                if (!MistComplete)
-                {
-                    GUI.Label(new Rect(20, 65, 340, 25), "Hint: Find the missing valve");
-                }
-                break;
-        }
-
-        // all tasks complete
-        if (DailyTasksComplete)
-        {
-            GUI.Label(new Rect(20, 90, 340, 25), CurrentDay < 3 ? "Tasks complete! Head to bed." : "Visit the back garden!");
-        }
     }
 }

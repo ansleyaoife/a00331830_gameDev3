@@ -20,51 +20,54 @@ public class ChillaStats : MonoBehaviour
     public bool HasBeenFed { get; private set; }
 
     private float lastTimeOfDay;
+    private bool wasNight;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         lastTimeOfDay = WorldTime.Instance != null ? WorldTime.Instance.TimeOfDay : 0f;
+
+        wasNight = WorldTime.Instance != null && WorldTime.Instance.IsNight;
+
+        SetSleeping(wasNight);
     }
 
     // Update is called once per frame
     void Update()
     {
-        //go to sleep at 8pm
-        if (WorldTime.Instance.IsNight && !IsSleeping)
+        if (WorldTime.Instance == null)
         {
-            if (WorldTime.Instance.TimeOfDay >= 20f || WorldTime.Instance.TimeOfDay < 6f)
-            {
-                SetSleeping(true);
-            }
+            return;
         }
 
-        //wake up at 6am
-        if (!WorldTime.Instance.IsNight && IsSleeping)
+        bool isNight = WorldTime.Instance.IsNight;
+
+        // sleep or wake depending on time
+        if (isNight != wasNight)
         {
-            SetSleeping(false);
+            SetSleeping(isNight);
+            wasNight = isNight;
         }
 
-        // prevent decaying while time is paused
+        // prevent need decay when time is paused
         if (WorldTime.Instance.IsPaused)
         {
             return;
         }
 
         float current = WorldTime.Instance.TimeOfDay;
-        
         float hoursPassed = current - lastTimeOfDay;
-        
-        if (hoursPassed < 0) 
-        { 
-            hoursPassed += 24f; 
+
+        if (hoursPassed < 0)
+        {
+            hoursPassed += 24f;
         }
-        
+
         lastTimeOfDay = current;
 
-        if (hoursPassed <= 0f || hoursPassed > 12f) 
-        { 
-            return; 
+        if (hoursPassed <= 0f || hoursPassed > 12f)
+        {
+            return;
         }
 
         Decay(hoursPassed);
